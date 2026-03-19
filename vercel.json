@@ -1,0 +1,26 @@
+{
+  "buildCommand": "npm run build && npx prisma generate && npx prisma db push",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install && npx prisma generate",
+  "env": {
+    "DATABASE_URL": "@database_url",
+    "GHL_API_KEY": "@ghl_api_key",
+    "GHL_PIPELINE_ID": "@ghl_pipeline_id",
+    "GHL_WORKFLOW_ID": "@ghl_workflow_id",
+    "STRIPE_SECRET_KEY": "@stripe_secret_key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret",
+    "NEXTAUTH_SECRET": "@nextauth_secret",
+    "NEXTAUTH_URL": "@nextauth_url",
+    "CRON_SECRET": "@cron_secret"
+  },
+  "crons": [
+    {
+      "path": "/api/cron/scrape",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/publish",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

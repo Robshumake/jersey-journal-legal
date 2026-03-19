@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CourtOrder {
+  id                    String      @id @default(cuid())
+  caseNumber            String      @unique
+  caseType              String      // FORECLOSURE, PROBATE, NAME_CHANGE, DIVORCE, GUARDIANSHIP, QUIET_TITLE, DISSOLUTION, ADOPTION, EXPUNGEMENT, OTHER
+  county                String
+  courtDivision         String
+  judgeName             String?
+  propertyAddress       String?
+  plaintiffName         String
+  defendantName         String?
+  attorneyName          String?
+  attorneyEmail         String?
+  attorneyPhone         String?
+  firmName              String?
+  barNumber             String?
+  orderDate             DateTime
+  publicationDeadline   DateTime
+  insertionsRequired    Int         @default(1)
+  status                String      @default("DETECTED") // DETECTED/NOTIFIED/OPENED/CLICKED/PAID/PUBLISHING/COMPLETE/LOST
+  ghlContactId          String?
+  stripePaymentIntentId String?
+  amount                Float?
+  noticeText            String?     @db.Text
+  affidavitUrl          String?
+  affidavitSentAt       DateTime?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  publications          Publication[]
+  affidavits            Affidavit[]
+
+  @@index([caseNumber])
+  @@index([status])
+  @@index([caseType])
+  @@index([county])
+}
+
+model Publication {
+  id              String    @id @default(cuid())
+  courtOrderId    String
+  courtOrder      CourtOrder @relation(fields: [courtOrderId], references: [id], onDelete: Cascade)
+  insertionNumber Int
+  publicationUrl  String?
+  publishedAt     DateTime
+  viewCount       Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([courtOrderId, insertionNumber])
+  @@index([courtOrderId])
+}
+
+model Affidavit {
+  id            String    @id @default(cuid())
+  courtOrderId  String
+  courtOrder    CourtOrder @relation(fields: [courtOrderId], references: [id], onDelete: Cascade)
+  pdfUrl        String
+  sentViaGhlAt  DateTime?
+  emailOpenedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([courtOrderId])
+}
+
+model SystemLog {
+  id        String    @id @default(cuid())
+  event     String
+  level     String    // INFO, WARN, ERROR
+  message   String    @db.Text
+  metadata  String?   @db.Text
+  createdAt DateTime  @default(now())
+
+  @@index([event])
+  @@index([level])
+}
